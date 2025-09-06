@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Project {
+  id     Int     @id @default(autoincrement())
+  name   String
+  color  String  @default("#3b82f6")
+  tasks  Task[]
+}
+
+model Label {
+  id    Int     @id @default(autoincrement())
+  name  String  @unique
+  color String  @default("#10b981")
+  tasks TaskLabel[]
+}
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String     @default("")
+  status      Status     @default(BACKLOG)
+  dueDate     DateTime?
+  priority    Priority   @default(MEDIUM)
+  project     Project    @relation(fields: [projectId], references: [id])
+  projectId   Int
+  labels      TaskLabel[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+}
+
+
+
+model TaskLabel {
+  task   Task  @relation(fields: [taskId], references: [id])
+  taskId Int
+  label  Label @relation(fields: [labelId], references: [id])
+  labelId Int
+
+  @@id([taskId, labelId])
+}
+
+
+enum Status {
+  BACKLOG
+  IN_PROGRESS
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
